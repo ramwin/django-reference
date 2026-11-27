@@ -9,7 +9,7 @@
 1. 查看`ROOT_URLCONF`
 一般是`project/urls.py`, 有时候某些middle会设置`ROOT_URLCONF`
 2. 载入`ROOT_URLCONF`包，寻找urlpatterns变量。如果一个urlpatterns没找到，会去下一个app找。所以两个app可以使用同一个路径
-```
+```text
 project.urls:
     url(r'testapp/', include('testapp.urls_v1', namespace="testapp_namespace")),     
     url(r'testapp/', include('testapp.urls_v2', namespace="testapp_namespace_v2")),
@@ -21,7 +21,7 @@ urls_v2:
 3. 没找到就报错
 
 ### Example
-```
+```python
 from django.urls import path
 from . import views
 urlpatterns = [
@@ -44,7 +44,7 @@ urlpatterns = [
 ### Using regular expressions
 [官网](https://docs.djangoproject.com/en/2.2/topics/http/urls/#using-regular-expressions)
 使用正则匹配的路径，不管匹配到的结果是什么样的，返回的都是字符串，请务必注意
-```
+```python
 from django.urls import path, re_path
 from . import views
 urlpatterns = [
@@ -57,7 +57,7 @@ urlpatterns = [
 
 ### Including other URLconfs
 当django遇到include的时候，它会把当前匹配的url切换，然后把剩下的路径放入include去匹配
-```
+```python
 from django.urls import include, path
 
 urlpatterns = [
@@ -68,7 +68,7 @@ urlpatterns = [
 ]
 ```
 当然这个include也可以直接是一个列表传进去。
-```
+```python
 from django.urls import include, path
 
 from apps.main import views as main_views
@@ -87,7 +87,7 @@ urlpatterns = [
 ]
 ```
 这一点在重复利用一个重复的pattern prefix时很有用。比如
-```
+```python
 from django.urls import path
 from . import views
 
@@ -113,7 +113,7 @@ urlpatterns = [
 
 * 获取参数
 included URLonf 会从 parent URLconfs 里面获取参数并传入view
-```
+```python
 # In settings/urls/main.py
 from django.urls import include, path
 urlpatterns = [
@@ -142,7 +142,7 @@ urlpatterns = [
 ### url工具
 [官网](https://docs.djangoproject.com/en/2.1/ref/urlresolvers/#resolve)
 * reverse
-```
+```pycon
 from django.urls import reverse
 >>> reverse('reqres:ajax')
 /reqres/ajax/
@@ -154,7 +154,7 @@ from django.urls import reverse
 * [ ] reverse_lazy
 #### resolve
 解析一个url, 返回ResolverMatch对象， `request.resolver_match`返回的也是这个对象
-```
+```python
 resolve_match = resolve(url)
 resolve_match.name_space
 ```

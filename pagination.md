@@ -1,7 +1,7 @@
 # [pagination](https://docs.djangoproject.com/en/2.1/topics/pagination/)
 
 ## [Paginator](https://docs.djangoproject.com/en/2.1/topics/pagination/#paginator-objects)
-```
+```python
 def get_paginated_response(self, data)
 ```
 

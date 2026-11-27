@@ -1,5 +1,5 @@
 # HttpRequest objects
-```
+```python
     request.POST.getlist('multi_select')  # 获取一个多选的select的数值
     request.method == "GET" | "POST"
     json.loads(request.read().encode(request.encoding))
@@ -48,7 +48,7 @@ query.getlist('c') == []
 * status_code
 
 ## JsonResponse
-```
+```python
 from django.http import JsonResponse
 response = JsonResponse({"foo": "bar"})
 ```
@@ -73,7 +73,7 @@ return response
 ```
 
 ## 返回csv
-```
+```python
     from django.http import HttpResponse
     from import csv
 
@@ -91,7 +91,7 @@ return response
 
 
 ## 重定向(HttpResponseRedirect)
-```
+```python
 from django.http import HttpResponseRedirect
 return HttpResponseRedirect('http://www.ramwin.com')
 

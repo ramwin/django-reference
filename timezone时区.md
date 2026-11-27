@@ -8,18 +8,18 @@
 `get_default_timezone` 获取默认的timezone(我的项目就是返回上海的时区了)
 
 * 把时间戳变成timezone的时间
-```
+```python
     timezone.make_aware(timezone.datetime.fromtimestamp(1536747609))
 ```
 * 获得当前时间
-```
+```python
     from django.utils import timezone
     timezone.now()  # utf的时间
     timezone.timedelta(days, seconds)
     timezone.localtime()  # 服务器的时间
 ```
 * 把datetime变成timezone
-```
+```python
     timezone.now().isoformat()
     timezone.timedelta(days, seconds, microseconds)
 

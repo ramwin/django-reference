@@ -1,6 +1,11 @@
 # [django-bootstrap4](https://github.com/zostera/django-bootstrap4)
-```
+```bash
 pip install django-bootstrap4
+```
+
+模板里先 load 再渲染:
+
+```django
 {% load bootstrap4 %}
 {% bootstrap_css %}
 {% bootstrap_javascript jquery='full' %}
@@ -29,7 +34,7 @@ user.has_perm("vip", obj)
 ## Shortcuts
 * assign_perm(perm, user_or_group, obj)
 * remove_perm(perm, user_or_group, obj)
-```
+```python
 from guardian.shortcuts import assign_perm, remove_perm
 assign_perm("basic", user, obj)
 remove_perm("basic", user, obj)
@@ -38,13 +43,13 @@ get_objects_for_user(user, "basic", ModelClass)
 ```
 * get_users_with_perms
 获取有某个对象权限的用户
-```
+```python
 get_users_with_perms(obj)
 ```
 
 # [django-simple-history](https://django-simple-history.readthedocs.io/en/latest/quick_start.html)  
 利用`post_save`来记录每一次的model变更
-```
+```python
 INSTALLED_APPS = [
     # ...
     'simple_history',
@@ -65,8 +70,13 @@ model.as_of(datetime(2021, 1, 1, 0, 0, 0))
 利用`__init__`的时候备份数据，实现知道一个model哪些数据变化了
 
 # [django-bootstrap4](https://github.com/zostera/django-bootstrap4)
-```
+```bash
 pip install django-bootstrap4
+```
+
+模板里先 load 再渲染:
+
+```django
 {% load bootstrap4 %}
 {% bootstrap_css %}
 {% bootstrap_javascript jquery='full' %}

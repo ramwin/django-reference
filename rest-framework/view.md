@@ -34,7 +34,7 @@ from rest_framework.generics import get_object_or_404
 
 # 常用方法
 0. `get_object_or_404`
-```
+```python
 from django.http import Http404
 def get_object_or_404(queryset, *filter_args, **filter_kwargs):
     """
@@ -48,7 +48,7 @@ def get_object_or_404(queryset, *filter_args, **filter_kwargs):
 ```
 
 1. `GenericAPIView.get_queryset`  *可能你需要根据请求来过滤*
-```
+```python
 def get_queryset(self):
     if self.request.user.is_superuser:
         return self.queryset.all()
@@ -56,27 +56,27 @@ def get_queryset(self):
         return self.queryset.filter(user=self.request.user)
 ```
 2. `GenericAPIView.get_serializer_class`  *可能你要根据request调用不同的序列化类*  
-```
+```python
 def get_serializer_class(self):
     if self.request.method == "GET":
         return serializers.VoteListSerializer
 ```
 3. `DestroyAPIView.perform_destroy`  *你可能要假删除只修改状态*
-```
+```python
 def perform_destroy(self, instance):
     # instance.delete()
     instance.status = 'delete'
     instance.save()
 ```
 4. `GenericAPIView.get_serializer` *可能你要根据这个instance的user是不是request.user来做不同的序列化类*  
-```
+```python
 def get_serializer(self, *args, **kwargs):
     serializer_class = self.get_serializer_class()
     kwargs['context'] = self.get_serializer_context()  # 一般来说这个kwargs是空的
     return serializer_class(*args, **kwargs)
 ```
 5. `GenericAPIView.get_serializer_context`  *可能你要传递额外的数据进去,最常见的就是request.user了，不过这个已经有了*
-```
+```python
 def get_serializer_context(self):
     return {
         "request": self.request,
@@ -115,7 +115,7 @@ def get_object(self):
 * `get_serializer(self, instance=None, data=None, many=False, partial=False)`  
 返回serializer。
 
-```
+```python
 def get_serializer(self, *args, **kwargs):
     """
     Return the serializer instance that should be used for validating and
@@ -129,7 +129,7 @@ def get_serializer(self, *args, **kwargs):
 
 * `filter_queryset(self, queryset)`  
 
-```
+```python
 for backend in list(self.filter_backends):
     queryset = backend().filter_queryset(self.request, queryset, self)
 return queryset
@@ -205,7 +205,7 @@ def get_page_size(self, request):
 
 ## CreateAPIView
 * POST请求顺序  
-    ```
+    ```python
     ListCreateAPIView.post  # 没有什么操作
     CreateModelMixin.create(self, request, *args, **kwargs)  # 验证数据
 
@@ -219,7 +219,7 @@ def get_page_size(self, request):
     ```
 
 ## RetrieveAPIView
-```
+```python
 def get(self, request, *args, **kwargs):
     return self.retrieve(request, *args, **kwargs)
 

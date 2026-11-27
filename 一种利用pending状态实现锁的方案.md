@@ -5,14 +5,14 @@
 比如一个图书馆网站，对于Book1
 
 * 学生还书,把Book1的status变成可借阅
-```
+```python
 book = Book1.objects.get(id=1)  # 初始 use, naem, 错别字
 book.status = "free"
 book.save()  # free naem
 ```
 
 * 管理员修改名称
-```
+```python
 book = Book1.objects.get(id=1)  # 初始 use, naem, 错别字
 book.name = "name"
 book.save()  # use, name
@@ -35,24 +35,24 @@ book.save()  # use, name
 ## 利用pending状态实现锁
 ### 原理
 * 线程A和线程B占用对象Book1时, 创建一个占用记录
-```
+```python
 occupy_A/B = BookOccupy.objects.create(status="pending", book=Book1)
 ```
 
 * 占用完毕后查看处于pending的记录是否存在
-```
+```python
 pending = BookOccupy.objects.filter(status="pending", book=Book1).exclude(id=occupy_A).first()
 # 顺序很重要,先看pending后看using. 避免看完using后正好有个pending的状态变成using
 using = BookOccupy.objects.filter(status="using", book=Book1).exclude(id=occupy_A).first()
 ```
 
 * 如果已经被其他人占用了就退出
-```
+```python
 if using:
     return
 ```
 * 如果有其他pending,就取消占用随机等待后重拾
-```
+```python
 if pending:
     occupy_A/B.delete()
     time.sleep(random.random())
@@ -77,7 +77,7 @@ if pending:
 * redis缓存实现  
 利用using:key保存已经占用的.
 利用pending:set保存等待的
-```
+```python
 while True:
     occupy_A/B = redis.sadd("set", "id_A/B")
     if redis.scard("set") >= 2:

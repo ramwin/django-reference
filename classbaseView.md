@@ -5,7 +5,7 @@
 
 ### 基础
 * 基础
-```
+```python
 from django.views.generic import View, ListView, DetailView, TemplateView
 class ListView(ListView):
     model = Publisher
@@ -39,14 +39,14 @@ class ListView(ListView):
             * 返回一个dict, 用于渲染
             * 预定义的方法只是把view这个对象交给context['view']并没有其他操作
 * RedirectView
-```
+```python
 from django.views.generic.base import RedirectView
 path('go-to-django/', RedirectView.as_view(url='https://djangoproject.com'), name='go-to-django'),
 ```
 
 ### Generic display views
 * ListView
-```
+```python
 def get(self, request, *args, **kwargs):
     self.object_list = self.get_queryset()
     allow_empty = self.get_allow_empty()
@@ -61,7 +61,7 @@ def get(self, request, *args, **kwargs):
     return self.render_to_response(context)
 ```
 * [DetailView](https://docs.djangoproject.com/en/1.11/ref/class-based-views/generic-display/#detailview)
-```
+```python
 from django.views.generic.detail import DetailView
 class ArticleDetailView(DetailView):
     model = Article
@@ -70,12 +70,12 @@ class ArticleDetailView(DetailView):
 ### Generic editing views
 * [CreateView](https://docs.djangoproject.com/en/3.0/ref/class-based-views/generic-editing/#createview)
     1. `BaseCreateView.post(self, request, *args, **kwargs):`  
-        ```
+        ```python
         self.object = None
         super
         ```
     2. `ProcessFormView.post(self, request, *args, **kwargs):`  
-        ```
+        ```python
         form = self.get_form()
         if form.is_valid():
             return self.form_valid(form)
@@ -83,20 +83,20 @@ class ArticleDetailView(DetailView):
             return self.form_invalid(form)
         ```
         1. `FormMixin.get_form(self, form_class=None)`
-            ```
+            ```python
             if form_class is None:
                 form_class = self.get_form_class()
             return form_class(**self.get_form_kwargs())
             ```
         2. `ModelFormMixin.get_form_kwargs`:
-            ```
+            ```python
             kwargs = super(ModelFormMixin, self).get_form_kwargs()
             if hasattr(self, 'object'):
                 kwargs.update({'instance': self.object})
             return kwargs
             ```
         3. `FormMixin.get_form_kwargs(self)`:
-            ```
+            ```python
             kwargs = {                                  
                 'initial': self.get_initial(),          
                 'prefix': self.get_prefix(),            
@@ -112,7 +112,7 @@ class ArticleDetailView(DetailView):
 
     3. 如果成功
         1. `ModelFormMixin.form_valid(self, form):`
-            ```
+            ```python
             self.object=form.save()
             return super(ModelFormMixin, self).form_valid(form)
             ```
@@ -125,7 +125,7 @@ class ArticleDetailView(DetailView):
 * [UpdateView](https://docs.djangoproject.com/en/1.11/ref/class-based-views/generic-editing/#updateview)
     * 参数
     * 执行过程
-        ```
+        ```python
         def self.post(self, request, *args, **kwargs)
             self.object = self.get_object()
             return super(BaseUpdateView, self).post(request, *args, **kwargs)
@@ -145,7 +145,7 @@ class ArticleDetailView(DetailView):
 * Context mixins
     * extra_context: `TemplateView.as_view(extra_context={"title": "Common Title"})`
     * get_context_data:  
-    ```
+    ```python
     from django.views.generic.base import ContextMixin
     def get_context_data(self, **kwargs):
         if "view" not in kwargs:
@@ -160,7 +160,7 @@ class ArticleDetailView(DetailView):
 `django.views.generic.base.TemplateResponseMixin`
     * get_template_names()
     返回一个template的列表用于渲染
-    ```
+    ```python
     def get_template_names(self):
         if self.template_name is None:
             raisee ImproperlyConfigured(
@@ -170,7 +170,7 @@ class ArticleDetailView(DetailView):
             return [self.template_name]
     ```
     如果要自定义template, 根据url返回
-    ```
+    ```python
     def get_template_names(self):
         if self.request.resolver_match.kwargs["scene"] == "admin":
             return ["admin_template.html"]
@@ -182,22 +182,22 @@ class ArticleDetailView(DetailView):
 #### Editing mixins
 * [FormMixin](https://docs.djangoproject.com/en/3.0/ref/class-based-views/mixins-editing/#formmixin): `django.views.generic.edit.FormMixin`
     * `form_valid`: redirects to get_success_url()
-    ```
+    ```python
     return HttpResponseRedirect(self.get_success_url())
     ```
     * `form_invalid`:
-    ```
+    ```python
     return self.render_to_response(self.get_context_data(form=form))
     ```
 * ModelFormMixin(FormMixin, SingleObjectMixin): `django.views.generic.edit.ModelFormMixin`
     * form_valid
-    ```
+    ```python
     def form_valid(self, form):
         self.object = form.save()
         return super().form_valid(form)
     ```
     * get_success_url: 数据创建成功后跳转的页面
-    ```
+    ```python
     def get_success_url(self):
         if self.success_url:
             url = self.success_url.format(**self.object.__dict__)

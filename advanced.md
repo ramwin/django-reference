@@ -14,7 +14,7 @@ LOGGER.info("当前数据库进程id: %s", connections['default'].cursor().execu
 ### Transactions 事务
 [链接](https://docs.djangoproject.com/en/3.2/topics/db/transactions/)
 
-    ```
+    ```python
     from django.db import transaction
 
     @transaction.atomic
@@ -34,7 +34,7 @@ LOGGER.info("当前数据库进程id: %s", connections['default'].cursor().execu
 ## [Database Functions][database functions]
 ### Math Functions
 * Abs: 求绝对值
-```
+```python
 流水总量
 Transaction.objects.aggregate(Sum(Abs('amount')))
 ```
@@ -68,7 +68,7 @@ reporter.update(stories_filed=F("stories_filed") + 1)
 ## [Database Functions][database functions]
 ### Math Functions
 * Abs: 求绝对值
-```
+```python
 流水总量
 Transaction.objects.aggregate(Sum(Abs('amount')))
 ```

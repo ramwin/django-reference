@@ -11,13 +11,13 @@ websocket框架
 保存了每个websocket客户端应该收到的消息
 
 ## 手动添加到某个频道
-```
+```python
 from channels_layers import get_channel_layer
 get_channel_layer().group_add(<groupname>, channel_name)
 ```
 
 ## 把用户加入全体用户监听频道
-```
+```python
 class Consumer:
     def connect:
         self.channel_layer.group_add("all_user", self.channel_name)

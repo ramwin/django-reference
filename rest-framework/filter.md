@@ -1,7 +1,7 @@
 *Xiang Wang @ 2017-03-01 10:04:45*
 
 # DjangoFilterBackend
-```
+```python
 def get_filterset(self, request, queryset, view):
     filterset_class = self.get_filterset_class(view, queryset)
     if filterset_class is None:
@@ -70,7 +70,7 @@ queryset = MyFilter({'type': 'type1'}, models.Model.objects.all()).qs
 * `help_text` 备注信息
 * `required` 默认False，是否需要。如果为True的话，就会返回空的queryset
 * `method` 使用哪个方法来过滤
-    ```
+    ```python
     inbox = django_filters.BooleanFilter(method="filter_inbox")  # 如果是BooleanFilter, 那么 MyFilter({'inbox': 'false'}, queryset).qs 会导致无法过滤。必须validated_data才能进行过滤
     # TODO 如果是前端传递的bool值，会怎么样。rest-framework会进行validate吗
 
@@ -84,7 +84,7 @@ queryset = MyFilter({'type': 'type1'}, models.Model.objects.all()).qs
 
 
 ## [所有的filter](https://django-filter.readthedocs.io/en/master/ref/filters.html)
-```
+```python
 def filter_queryset(self, queryset):
     for name, value in self.form.cleaned_data.items():
         queryset = self.filters[name].filter(queryset, value)
@@ -94,7 +94,7 @@ def filter_queryset(self, queryset):
 
 ### MultiChoiceFilter [官网](https://django-filter.readthedocs.io/en/master/ref/filters.html#multiplechoicefilter)
 使用了多重过滤,以后输入 `url?_type=类型1&_type=类型2` 就能过滤几个url
-```
+```python
 _type = django_filters.MultipleChoiceFilter(
     choices=models.TestFilter.TYPE_CHOICE
 )
@@ -125,7 +125,7 @@ class MultipleChoiceFilter(Filter):
 ```
 
 * ModelChoiceFilter [参考](http://django-filter.readthedocs.io/en/develop/ref/filters.html#modelchoicefilter)
-```
+```python
     author = django_filters.ModelChoiceFilter(queryset=Author.objects.all())
     def myqueryset(request):
         return request.user.friends.all()
@@ -133,7 +133,7 @@ class MultipleChoiceFilter(Filter):
 ```
 
 * ChoiceFilter [参考](https://django-filter.readthedocs.io/en/develop/ref/filters.html#choicefilter)
-    ```
+    ```python
     STATUS_CHOICES = (
         (0, 'regular'),
         (1, 'manager'), 
@@ -143,7 +143,7 @@ class MultipleChoiceFilter(Filter):
     ```
 
 * BooleanFilter [参考](http://django-filter.readthedocs.io/en/master/ref/filters.html#booleanfilter)
-    ```
+    ```python
     def filter_bool(self, queryset, name, value):
         # 前端必须传递 True 和 False 的首字母大写字符串。如果传递错了，就不进行过滤
         assert value in [True, False]
@@ -151,14 +151,14 @@ class MultipleChoiceFilter(Filter):
 
 * IsoDateTimeFilter [参考](https://django-filter.readthedocs.io/en/1.1.0/ref/filters.html#isodatetimefilter)
     * 示例
-        ```
+        ```python
         {'time__gt': '2017-12-11T11:19:28+00:00'} # 这种标准的格式肯定没有问题的
         {'time__gt': '2017-12-11 08:19:27'}  # 这种不标准的格式就会默认当作当前时区，所以就算是传递的 08 时，这个00UTC时的数据也会显示出来
         ```
 
 ### [RangeFilter](https://django-filter.readthedocs.io/en/master/ref/filters.html#rangefilter)
 * 用法
-```
+```python
     class F(FilterSet):
         """Filter for Books by Price"""
         price = RangeFilter()

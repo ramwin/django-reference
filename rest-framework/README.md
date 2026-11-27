@@ -9,7 +9,7 @@
 
 * 基础
 
-```
+```python
     class UserViewSet(viewsets.ViewSet):
         
     from rest_framework import mixins
@@ -53,7 +53,7 @@ def parameters(self, request, *args, **kwargs):
 ### ViewSet actions
 通过`self.action`可以知道当前的请求的状态，根据这个状态来判断不同的序列化类
 list|create|retrieve|update|partial_update|destroy
-```
+```python
 class Permission(BasePermission):
     def has_permission(self, request, view):
         if view.action == "destroy":  # ViewSet才有action这个属性，不可用于APIView
@@ -83,7 +83,7 @@ urlpatterns = router.urls
 ### ModelSerializer
 
 ## Validators
-```
+```python
 def f(x):
     if x % 2 != 0:
         raise serializers.ValidationError(f"{x} is not an even number")
@@ -101,7 +101,7 @@ field_name = models.Integer(Field validators=[f, Greater(4)])
 
 ### TokenAuthentication
 安装
-```
+```python
 INSTALLED_APPS = [
     ...
     "rest_framework.authtoken",
@@ -131,15 +131,15 @@ class MyPermission(BasePermission):
 * AllowAny
 这个没啥用, 因为你可以直接设置成为`permission_classes=[]`. 但是用了他你可以显式地生命这个view是allowany的
 * IsAuthenticated
-```
+```python
 return bool(request.user and request.user.is_authenticated)
 ```
 * IsAdminUser
-```
+```python
 return bool(request.user and request.user.is_staff)
 ```
 * IsAuthenticatedOrReadOnly
-```
+```python
 return bool(
     request.method in SAFE_METHODS or
     request.user and request.user.is_authenticated
@@ -157,7 +157,7 @@ return bool(
 ## Pagination
 [分页](https://www.django-rest-framework.org/api-guide/pagination/#pagenumberpagination)
 
-```
+```python
 from rest_framework.pagination import PageNumberPagination
 
 class MyPageNumberPagination(PageNumberPagination):
@@ -170,7 +170,7 @@ class MyPageNumberPagination(PageNumberPagination):
 ```
 
 ## throtte限速 [官网](https://www.django-rest-framework.org/api-guide/throttling/)
-    ```
+    ```python
     from rest_framework.throttling import BaseThrottle, ScopedRateThrottle
     class MyThrottle(BaseThrottle):
         def allow_request(self, request, view):
@@ -201,7 +201,7 @@ class MyPageNumberPagination(PageNumberPagination):
 
 ## Testing
 ### APIClient
-```
+```python
 from rest_framework.test import APIClient
 client = APIClient()
 res = client.post("/notes/", {"title": "new idea"}, format="json")
@@ -211,7 +211,7 @@ self.assertEqual(res.json()["id"], 1)
 
 ## Settings
 默认配置
-```
+```python
     REST_FRAMEWORK = {
         'DEFAULT_AUTHENTICATION_CLASSES': (
             'rest_framework.authentication.TokenAuthentication',

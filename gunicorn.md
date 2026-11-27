@@ -13,7 +13,7 @@ gunicorn project.wsgi \
 ```
 
 * 快速配置
-```
+```bash
 cat config.py
 
 daemon = True
@@ -40,7 +40,7 @@ CPU-1/0
 * max-requests-jitter  避免所有进程一起失效，建议jitter设置为max-requests的一半
 
 ## 信号
-```shell
+```bash
 kill -TERM pid
 kill -HUP `cat pidfile`
 ```

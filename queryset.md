@@ -9,20 +9,20 @@
 * 启动的时候不会链接数据库
 * 执行shell和command也不会自动链接
 * 查看查询的SQL语句
-```
+```python
 from django.db import connection
 print connection.queries
 ```
 
 ## queryset操作
 ### 修改数据 Saving changes to objects
-```
+```python
 objs = model.objects.filter(status=1).update(status=1)
 ```
 
 ### 获取数据 Retrieving objects
 * Filters can reference fields on the model
-```
+```text
 from django.db.models import F
 Entry.objects.filter(number_of_comments__gt=F('number_of_pingbacks'))
 Entry.objects.filter(number_of_comments__gt=F('number_of_pingbacks') * 2)
@@ -35,7 +35,7 @@ Entry.objects.filter(mod_date__gt=F('pub_date') + timedelta(days=3))  找到发�
 
 ### [删除数据](https://docs.djangoproject.com/en/3.1/topics/db/queries/#deleting-objects)
 * [查询关联的删除](https://stackoverflow.com/questions/26807858/how-can-i-check-what-objects-will-be-cascade-deleted-in-django/66540097#66540097)
-```
+```python
 from django.contrib.admin.utils import NestedObjects
 nested_object = NestedObjects("default")
 nested_object.collect([Item])
@@ -51,7 +51,7 @@ print(nested_object.nested())
 * 用`foreignkey__id__gte`并不会导致额外的join，而是直接用`foreignkey_id`来排序对比了
 
 * 例子django会把没有的字段当作None来处理。所以:
-```
+```python
 Search.objects.filter(user__username='wx')  # left join式的过滤。如果没有user，也会被过滤掉
 Search.objects.exclude(user__username='wx')  # 如果没有user，也不会过滤掉
 
@@ -68,7 +68,7 @@ Blog.objects.filter(entry__authors__isnull=False, entry__authors__name__isnull=T
 ```
 
 * 多字段查询关联的歧义
-```
+```python
 User.objects.filter(shop__title__contains='shop', shop__gmt_create__year=2008)  # 于2008年注册过商店名包含'shop'的所有用户
 User.objects.filter(shop__title__contains='shop').filter(shop__gmt_create__year=2008)  # 商店名有shop，并且于2008年注册过商店的用户
 User.objects.exclude(shop__title__contains='shop', shop__id=3)  # 过滤到有店id是3并且名字有shop的用户
@@ -92,7 +92,7 @@ Blog.objects.filter(entry__authors__name__isnull=True)
 * [ ] annotate
 * order_by
 直接按照字段排序
-```
+```python
 Entry.objects.order_by("-pub_date", "headline")  # 直接按照字段排序
 Entry.objects.order_by("?")  # 随机排序
 Entry.objects.order_by("blog__name", "headline")  # 按照外键排序
@@ -101,7 +101,7 @@ ManyModel.objects.annotate(text_id=Min("texts__id")).order_by("text_id")  # 按�
 * [ ] reverse
 * distinct
 * values
-```
+```python
 TestFilterModel2.objects.values('_bool', '_int').annotate(Count('id'))  # 利用_bool, _int进行分组，查看数量
 MingpianChange.objects.order_by("amount").values("amount").annotate(Count("id"))  # 查看各个amount对应的数量
 ```
@@ -121,7 +121,7 @@ Entry.objects.values("id", flat=True)
 
 #### [select_for_update][select_for_update]
 用来给行加锁, 这样其他函数调用时会卡在那。
-```
+```python
 # 线程1
 from django.db import transaction
 with transaction.atomic():
@@ -137,7 +137,7 @@ Entry.objects.get(id=1)  # 这句卡住，直到上面status改了save了
 ### Methods that do not return Querysets 不返回Queryset的方法
 `get, create, get_or_create`
 * `get_or_create`:
-```
+```python
 Model.objects.get_or_create(text='w')  # 如果是创建的话会调用save函数  
 obj, created = <model>.objects.get_or_create(user__name='wangx')
 # 不存在用户就不登录而是注册
@@ -149,12 +149,12 @@ obj, created = <model>.objects.get_or_create(text='text', time__gt='2017-12-12T1
 ```
 * `update_or_create(defaults=None, **kwargs)`
 通过kwargs来查找数据. 如果没有就创建
-* [bulk_create](http://ramwin.com:8888/ref/models/querysets.html#bulk-create): 一次性创建多个instance
+* [bulk_create](https://docs.djangoproject.com/en/stable/ref/models/querysets/#bulk-create): 一次性创建多个instance
     * 如果某个创建失败了,会导致之后的也创建失败, 类似事务
     * 如果把foreignkey的对象传进去,不会校验,而是直接读取pk属性
     * 不会触发signal信号，但是auto_now的属性会变化并且各个model不一致
     * 保存完毕后, 对象里面会自动存在id
-```
+```python
 Shop.objects.bulk_create([
     Shop(user=user, name='test'),
     Shop(user=user, name='test2')])
@@ -173,7 +173,7 @@ Shop.objects.bulk_create([
 But the date is filtered by the date of server timezone. What if you want to filter the date create by customer living in other timezone district? I find the only way is to use time range.  
 
     * 这个date过滤还直接输入一个时间来过滤。这个时候会先把datetime转化成local的时间，然后再取date过滤
-    ```
+    ```python
     Entry.objects.filter(pub_date__date=datetime)
     ```
 
@@ -230,7 +230,7 @@ But the date is filtered by the date of server timezone. What if you want to fil
 ### Query-related tools
 #### [Q() objects][q-objects]
 用这个以后可以使用 |(or), &(and), ^(XOR), ~(NOT)操作
-```
+```text
 from django.db.models import Q
 q1 = Q(name0="name0") | Q(name1="name1") & Q(name2="name2")
 q2 = Q(name0="name0") | Q(name1="name1")

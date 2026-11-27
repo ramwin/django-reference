@@ -2,27 +2,27 @@
 * 添加额外字段
     * [官网参考](https://docs.djangoproject.com/en/1.11/ref/models/database-functions/#module-django.db.models.functions.datetime)
     * 代码
-    ```
+    ```python
     from django.db.models.functions import ExtractWeekDay
     TestDate.objects.all().annotate(weekday=ExtractWeekDay('date'))
     ```
 
 * 仅仅查询需要的字段
-    ```
+    ```text
     >>> User.objects.all().values('username')
     >>> 返回 [{'username': 'ramwin'}], 是一个queryset, 可以用来exclude，而如果是自己写的[{'uesrname': 'ramwin'}] 就不可以用来过滤
     ```
     
 # 过滤
 * 基础
-    ```
+    ```python
     Search.objects.all()
     Search.objects.filter(text='text')  # 单个条件过滤
     Search.objects.filter(user=wx)  # 外健用对象或者对象id过滤,user_id, user__id也可以
     ```
 
 * 联表查询，left join
-    ```
+    ```python
     Search.objects.filter(user__username='wx')  # left join式的过滤。如果没有user，也会被过滤掉
     Search.objects.exclude(user__username='wx')  # 如果没有user，也不会过滤掉
     from djabgo.db.models import Count
@@ -30,7 +30,7 @@
     ```
 
 * 多字段查询关联的歧义
-    ```
+    ```python
     User.objects.filter(shop__title__contains='shop', shop__gmt_create__year=2008)  # 于2008年注册过商店名包含'shop'的所有用户
     User.objects.filter(shop__title__contains='shop').filter(shop__gmt_create__year=2008)  # 商店名有shop，并且于2008年注册过商店的用户
     User.objects.exclude(shop__title__contains='shop', shop__id=3)  # 过滤到有店id是3并且名字有shop的用户
@@ -40,13 +40,13 @@
     ```
 
 * 通过不关联的表字段进行过滤
-    ```
+    ```python
     visited_ids = Travel.objects.filter(user=uesr).values('interest')
     Interest.objects.exclude(id__in=visited_ids)
     ```
 
 * 通过外健过滤
-    ```
+    ```python
     TestQuery.objects.exclude(user__id=4001)  # 会搜索出user为None的
     TestQuery.objects.filter(user__id=None)  # 会搜索出user为None的
     # user都没有，更没有id，id更不可能属于这个列表
@@ -56,7 +56,7 @@
     ```
 
 * many的字段过滤
-    ```
+    ```python
     ClassRoom.objects.filter(student__name__contains='王')  # 找到包含名字有王学生的的班级
     # 但是如果有两个人都包含"王"，那这个班级就会出现两次，所以用distinct()
     Blog.objects.filter(entry__authors__name__isnull=True)
@@ -66,24 +66,24 @@
     ```
 
 * 时间过滤
-    ```
+    ```python
     TestDate.objects.exclude(date__week_day__in=[6,7])  # 只看周六周日的数据
     ```
 
 * 高级搜索
-    ```
+    ```python
     from django.db.models import Q
     User.objects.filter(Q(mobile_number='xxx') | Q(username='xxx'))
     ```
 
 # 排序
 * 基础
-    ```
+    ```python
     User.objects.all().ordey_by('username', 'id')  # 通过2个字段排序
     ```
 
 * 使用索引分页
-    ```
+    ```python
     objs = <model>.objects.filter(params)[0]
     objs = <model>.objects.filter(params)[1:]
     # 注意: django的每次query_set的生成并不会去查询数据库，只有调用索引([0],[1:],等)或者类似All, first的时候才会查询数据库。
@@ -91,7 +91,7 @@
     ```
 
 * 使用 sql 语句查找
-    ```
+    ```python
     model.objects.raw("select * from table where id=%s", params=(1,))
     # 请务必使用params而不要自己用format把数字格式话到query里面
     # 这样不用考虑sql注入
@@ -104,12 +104,12 @@
     创建后会把创建对象的列表返回
 
 # 修改
-    ```
+    ```python
     objs = model.objects.filter(status=1).update(status=1)
     ```
 
 ## 原子操作
-    ```
+    ```python
     from django.db.models import F
     obj = Model.objects.get(name='test')
     obj.friends = F('friends') + 1
@@ -117,7 +117,7 @@
     ```
 
 # 求和
-    ```
+    ```pycon
     from django.db.modes import Sum
     >>> Number.objects.filter(id__lte=3).aggregate(s = Sum('integer'))
     >>> {'s': 10}  # 如果没有搜索到，返回的会是None，而不是0哦
@@ -141,13 +141,13 @@
 
 # 创建数据
 * 基础
-    ```
+    ```python
     instance = Text(text='text')
     instance.save()
     ```
 
 * 其他
-    ```
+    ```python
     Shop.objects.bulk_create([  # 这个create需要把foriegnkey的对象传递进去，但是不会去校验, 只要这个对象有pk这个属性就可以了
         Shop(user=user, name='test'),
         Shop(user=user, name='test2')])
@@ -159,7 +159,7 @@
     obj.delete()
     ```
 * 关联
-    ```
+    ```python
     obj.othermodel_set.clear()  # 删除关联的数据
     obj.readers.remove(*queryset)  # 删除manytomany的字段
     ```

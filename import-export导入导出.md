@@ -5,7 +5,7 @@
 
 ## Resource
 * 源码剖析
-  ```
+  ```python
   def import_date():
       import_data_inner
   def import_data_inner
@@ -46,7 +46,7 @@
   ```
 * `Resource.get_instance`
 只有在`get_instance`以后,才会用field的clean方法获取object
-  ```
+  ```python
   def get_instance(self, instance_loader, row):
       import_id_fields = [
           self.fields[f] for f in self.get_import_id_fields()
@@ -59,7 +59,7 @@
 
 ## [Field](https://django-import-export.readthedocs.io/en/stable/api_fields.html)
 * 因为源码里是用`__`来split的,注意
-  ```
+  ```python
   from import_export.fields import Field
   class Field:
       def clean(self, data):
@@ -108,7 +108,7 @@
 
 ## ModelInstanceLoader
 * 源码剖析
-  ```
+  ```python
   def get_instance(self, row):  # 用来修改数据的
       for key in self.resource.get_import_id_fields():
           field = self.resource.fields[key]

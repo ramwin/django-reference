@@ -1,6 +1,6 @@
 ## [Settings配置](https://docs.djangoproject.com/en/4.1/ref/settings/)
 我的常用设置
-```python3
+```python
 CACHES = {
     "default": {
         "BACKEND": "django.core.cache.backends.db.DatabaseCache",
@@ -18,7 +18,7 @@ CACHES = {
 
 #### CACHES
 * [BACKEND](https://docs.djangoproject.com/en/4.1/ref/settings/#backend)
-```
+```python
 CACHES = {
     "default": {
         "BACKEND": "django.core.cache.backends.db.DatabaseCache",
@@ -26,8 +26,8 @@ CACHES = {
 }
 ```
 
-* [Databases](http://ramwin.com:8888/ref/settings.html#databases)
-```
+* [Databases](https://docs.djangoproject.com/en/stable/ref/settings/#databases)
+```python
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',

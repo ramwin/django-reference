@@ -5,7 +5,7 @@
 [官网](https://www.django-rest-framework.org/api-guide/generic-views/#mixins)
 * ListModelMixin
 
-```
+```python
 class ListModelMixin(object):
     def list(self, request, *args, **kwargs):
         queryset = self.filter_queryset(self.get_queryset())
@@ -22,7 +22,7 @@ class ListModelMixin(object):
 如果成功，返回201以及创建好的数据。如果数据里面有url，就在header里面加location [参考](https://en.wikipedia.org/wiki/HTTP_location)
 
 
-```
+```python
     class CreateModalMixin(object):
         """
         Create a model instance.
@@ -48,7 +48,7 @@ class ListModelMixin(object):
 * RetrieveModelMixin
 
 
-```
+```python
     class RetrieveModelMixin(object):
         def retrieve(self, request, *args, **kwargs):
             instance = self.get_object()

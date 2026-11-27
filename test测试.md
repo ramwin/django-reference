@@ -2,7 +2,7 @@
 
 * Writing tests
 
-```
+```python
 from django.test import TestCase
 from myapp.models import Animal
 
@@ -23,7 +23,7 @@ class AnimalTestCase(TestCase):
 ## The test client
 * example
 
-```
+```pycon
 >>> from django.test import Client
 >>> c = client()
 >>> response = c.post('/login/', {'username': 'john', 'password': 'smith'})
@@ -55,7 +55,7 @@ class LoginTestCase(TestCase):
 ```
 ### assertNumQueries
 
-```
+```python
 with self.assertNumQueries(2):  # 可以用在验证Prefetch是否实现
     Person.objects.create(name="Alice")
     Person.objects.create(name="Bob")

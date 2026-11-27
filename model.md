@@ -2,7 +2,7 @@
 
 ## [Introduction简介][models]
 示例
-```
+```python
 class profile(models.Model):
     SEX_CHOICE = (
         ('M':'男'),
@@ -84,7 +84,7 @@ can_null_blank_integer = models.IntegerField(null=True, blank=True)
 [官网][fieldtypes]
 ### [ArrayField](https://docs.djangoproject.com/en/5.0/ref/contrib/postgres/fields/#arrayfield)
 postgresql特有的, size可以不传, 就是动态的size
-```
+```python
 from django.contrib.postgres.fields import ArrayField
 from django.db import models
 
@@ -107,7 +107,7 @@ class ChessBoard(models.Model):
 ### CharField
 * 当你添加charfield并且设置default以后，旧的进程会保存为None报错。所以建议新增的charfield都设置null=True, 所有进程更新后再删除null
 * 哪怕设置了default，在migrations的时候也会先设置旧数据的default然后删除default，导致已经存在的进程无法保存数据
-```
+```python
 models.CharField(max_length=255)
 models.TextField()  # 默认会为""
     max_length  # 不是数据库底层支持的。
@@ -132,14 +132,14 @@ models.EmailField()
     * `auto_now = True`: 保存未当前时间，每次保存时候会自动变更 见[DateField](#datefield)
 * 示例
     * 如果`timezone = 'UTC'`
-    ```
+    ```python
     DateTimeModel.objects.create(time=timezone.now())  # 没问题
     DateTimeModel.objects.create(time=datetime.now())  # 自动保存为当前时间, 因为datetime.now()会自动变化，所以这个时间也是正确的
     DateTimeModel.objects.create(time='2017-12-12 10:24:00')  # 保存为UTC的10点了，如果是客户直接上传的，就会到处差了8小时
     DateTimeModel.objects.create(time='2017-12-12T10:24:00+08:00')  # 这么精确，也没问题
     ```
     * 如果`timezone = 'Asia/Shanghai'`
-    ```
+    ```python
     DateTimeModel.objects.create(time=timezone.now())  # 没问题
     DateTimeModel.objects.create(time=datetime.now())  # 自动保存为当前时间, 因为datetime.now()会自动变化，所以这个时间也是正确的
     DateTimeModel.objects.create(time='2017-12-12 10:24:00')  # 保存为Asia/Shanghai的10点了，如果是客户直接上传的，因为恰好客户和我们的服务器是同一个时区，所以也没问题
@@ -151,7 +151,7 @@ models.EmailField()
 [官网](https://docs.djangoproject.com/en/2.2/ref/models/fields/#decimalfield)  
 * decimal:    '1.1', 1.1, decimal.Decimal('1.1')
     * required 参数
-    ```
+    ```python
     max_digits = 3  # 数字的位数(包括小数), >= decimal_places
     decimal_places = 2  # 小数尾数
     ```
@@ -177,7 +177,7 @@ models.EmailField()
 [官网](https://docs.djangoproject.com/en/2.2/ref/models/fields/#integerfield)
 integer:    1, '1', 不可以是 '2.9', 但是可以是 2.9(之后存入2), 调用的是int函数
     * 基础
-    ```
+    ```python
     models.IntegerField()   # 整数 -2147483648 - -2147483648
     models.PositiveSmallIntegerField()  # 0 - 32767
     models.SmallIntegerField()  #  -32767 - 32767
@@ -188,7 +188,7 @@ integer:    1, '1', 不可以是 '2.9', 但是可以是 2.9(之后存入2), 调�
     models.DecimalField()   # 精确小数
     ```
     * AutoField
-    ```
+    ```python
     # 不使用原来的id，而是使用自定义的主键。注意一个model里面primary_key只能有一个，autofield也只能有一个
     models.AutoField(primary_key=True)
     ```
@@ -218,7 +218,7 @@ models.UUIDField(default=uuid.uuid4)
 ## [Relationship fields 关联字段][relation]
 ### [ForeignKey](https://docs.djangoproject.com/en/3.1/ref/models/fields/#foreignkey)
 * Example 例子  
-    ```
+    ```python
     def get_default_user():
         return User.objects.first()
     
@@ -266,7 +266,7 @@ models.OneToOneField(Model, related_name="profile", db_index=True)
 * [ ] `related_name, related_query_name, limit_choices_to`
 * symmetrical
 [官网](https://docs.djangoproject.com/en/2.0/ref/models/fields/#django.db.models.ManyToManyField.symmetrical)
-```
+```python
 class Person(models.Model):
     friends = models.ManyToManyField("self")
 ```
@@ -287,13 +287,13 @@ class Person(models.Model):
 #### api
 [官网](https://docs.djangoproject.com/en/1.11/topics/db/examples/many_to_many/)
 * 基础
-    ```
+    ```python
     label = models.ManyToManyField(Label, verbose_name=u'标签', null=True)
     todos = models.ManyToManyField(TodoList, through="WeeklyPaperTodoRef")
     ```
 * add:
 [官网](https://docs.djangoproject.com/en/1.11/ref/models/relations/#django.db.models.fields.related.RelatedManager.add)
-    ```
+    ```text
     model.todos.add('1','2')  # 可以是数字，可以是字符串，可以是对象。只要是一个一个传入的即可，add以后就立刻添加进入了数据库
     1. return None, 无法通过结果来判断是否有添加
     2. 如果已经在里面了，不会二次添加
@@ -301,22 +301,22 @@ class Person(models.Model):
     return None
     ```
 * remove:
-    ```
+    ```python
     model.label.remove(label1, label2)  # 可以重复，可以多个
     ```
 * set:
-    ```
+    ```python
     model.label.set([label1, label2])
     ```
 * clear:
-    ```
+    ```python
     model.label.clear()
     ```
 
 ### 其他
 * 如果调用了本身，可以使用 `models.ForeignKey('self', on_delete=models.CASCADE)`
 * 如果单独的manytomany, 可以使用through获取那个隐藏的model
-```
+```python
 school.students.through.objects.filter(school=school)
 ```
 
@@ -328,7 +328,7 @@ school.students.through.objects.filter(school=school)
 
 ## [Meta][meta]
 
-```
+```python
 class Meta:
     ordering = "-id"  # 指定默认排序方式
     db_table = "table"  # 指定表的名称
@@ -358,7 +358,7 @@ class Meta:
 #### UniqueConsraints
 * expression
 约束. lower的话drf里无法触发
-```
+```python
 from django.db import models
 
 class Meta:
@@ -368,7 +368,7 @@ class Meta:
         )]
 ```
 * fields condition
-```
+```python
 models.UniqueConsraints(
     fields=["user", "exam"], condition=Q(status="TAKING"), name="student_take_one_exam"
 )
@@ -379,12 +379,12 @@ models.UniqueConsraints(
 ### [API](https://docs.djangoproject.com/en/3.1/ref/models/meta/)
 * `get_field`
 获取某个Field
-```
+```python
 >>> User._meta.get_field("username")
 <django.db.models.fields.CharField: username>
 ```
 * `get_fields(include_parents=True, include_hidden=False`
-```
+```python
 User._meta.get_fields()
 (
     <ManyToOneRel: admin.logentry>,
@@ -395,7 +395,7 @@ User._meta.get_fields()
 
 ## [Instance methods 实例方法][method]
 ### Refreshing objects from database
-```
+```python
 obj = MyModel.objects.first()
 del obj.field
 obj.field  # loads the only field from database 会重载这个field, 不会重载其他的field
@@ -407,7 +407,7 @@ save的时候，会把model的所有数据全量更新一遍，所以两个线�
 * 主键有就是update，主键没有就是insert
 * [save的时候发生了什么](https://docs.djangoproject.com/en/3.1/ref/models/instances/#what-happens-when-you-save)
 
-```
+```python
 django.db.models.Model
     def save(self, force_insert=False, force_update=False, using=None, update_fields=None):
         # 保证所有的外键field都有PK
@@ -478,7 +478,7 @@ django.db.models.
 * [ ] other attributes 其他属性
 
 [models]: https://docs.djangoproject.com/en/3.1/topics/db/models/
-[options]: http://ramwin.com:8888/ref/models/fields.html#field-options
+[options]: https://docs.djangoproject.com/en/stable/ref/models/fields/#field-options
 [unique-fields-allow-null]: https://stackoverflow.com/questions/454436/unique-fields-that-allow-nulls-in-django
 [method]: https://docs.djangoproject.com/en/3.1/ref/models/instances/
 [save]: https://docs.djangoproject.com/en/3.1/ref/models/instances/#django.db.models.Model.save

@@ -1,36 +1,36 @@
 * 添加额外字段
     * [官网参考](https://docs.djangoproject.com/en/1.11/ref/models/database-functions/#module-django.db.models.functions.datetime)
     * 代码
-    ```
+    ```python
     from django.db.models.functions import ExtractWeekDay
     TestDate.objects.all().annotate(weekday=ExtractWeekDay('date'))
     ```
 
 * 通过不关联的表字段进行过滤
-    ```
+    ```python
     visited_ids = Travel.objects.filter(user=uesr).values('interest')
     Interest.objects.exclude(id__in=visited_ids)
     ```
 
 * 时间过滤
-    ```
+    ```python
     TestDate.objects.exclude(date__week_day__in=[6,7])  # 只看周六周日的数据
     ```
 
 * 高级搜索
-    ```
+    ```python
     from django.db.models import Q
     User.objects.filter(Q(mobile_number='xxx') | Q(username='xxx'))
     ```
 
 # 排序
 * 基础
-    ```
+    ```python
     User.objects.all().ordey_by('username', 'id')  # 通过2个字段排序
     ```
 
 * 使用索引分页
-    ```
+    ```python
     objs = <model>.objects.filter(params)[0]
     objs = <model>.objects.filter(params)[1:]
     # 注意: django的每次query_set的生成并不会去查询数据库，只有调用索引([0],[1:],等)或者类似All, first的时候才会查询数据库。
@@ -38,14 +38,14 @@
     ```
 
 * 使用 sql 语句查找
-    ```
+    ```python
     model.objects.raw("select * from table where id=%s", params=(1,))
     # 请务必使用params而不要自己用format把数字格式话到query里面
     # 这样不用考虑sql注入
     ```
 
 ## 原子操作
-    ```
+    ```python
     from django.db.models import F
     obj = Model.objects.get(name='test')
     obj.friends = F('friends') + 1
@@ -62,7 +62,7 @@
 
 # 创建数据
 * 基础
-    ```
+    ```python
     instance = Text(text='text')
     instance.save()
     ```
@@ -73,7 +73,7 @@
     obj.delete()
     ```
 * 关联
-    ```
+    ```python
     obj.othermodel_set.clear()  # 删除关联的数据
     obj.readers.remove(*queryset)  # 删除manytomany的字段
     ```

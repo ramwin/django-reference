@@ -5,7 +5,7 @@
 * validated_data  
 虽然validated_data是一个property, 但是因为内部通过了`_validated_data`做缓存, 所以这个返回数据如果修改了, validated_data的返回也会被修改  
 从源码看到,返回的ret是单独生成的, 如果需要返回所有的字段可以加
-```
+```python
 def to_internal_value(self, data):
     ret = super().to_internal_value(data)
     for key in data.keys() - ret.keys():
@@ -14,7 +14,7 @@ def to_internal_value(self, data):
 ```
 
 ## 基础使用
-```
+```python
 from rest_framework import serializers
 class ShopSerializer(serializers.ModelSerializer):
     class Meta:
@@ -37,7 +37,7 @@ serializer.save(**kwargs)  # 这个数据会覆盖掉原来的data, 并且可以
     required: true, 是否允许不传
 * 方法:
     * `to_representation`
-        ```
+        ```python
         def to_representation(self, value):  # 展示用户数据
         ```
     * `save`
@@ -47,7 +47,7 @@ serializer.save(**kwargs)  # 这个数据会覆盖掉原来的data, 并且可以
 
 
 ## 源码剖析
-```
+```python
 // serializer.__new__
 def __new__(cls, *args, **kwargs):
     if kwargs.pop('many', False):  # 如果传了many, 就会调用many_init
@@ -76,14 +76,14 @@ def __init__(self, instance=None, data=empty, **kwargs):
 ```
 ## 如何把用户的字典变成了`validated_data`
 1. `to_internal_value`
-```
+```python
 for field in fields:
     primitive_value = field.get_value(data)
     # set_value(ret, field.source_attrs, validated_value)
 ```
 
 2. `rest_framework.fields.get_value`
-```
+```python
 return dictionary.get(self.field_name)
 ```
 
@@ -96,14 +96,14 @@ return dictionary.get(self.field_name)
 
 3. `rest_framework.fields.set_value`
 set_value支持传入字典, 所以关键看`source_attrs`怎么确认的
-```
+```text
 set_value({'a': 1}, [], {'b': 2}) -> {'a': 1, 'b': 2}
 set_value({'a': 1}, ['x'], 2) -> {'a': 1, 'x': 2}
 set_value({'a': 1}, ['x', 'y'], 2) -> {'a': 1, 'x': {'y': 2}}
 ```
 
 3. `Field.source_attrs`
-```
+```python
 if self.source == "*":
     self.source_attrs = []
 else:
@@ -114,7 +114,7 @@ else:
 在获取data前，需要先调用`is_valid`函数。如果失败了 `.errors` 里面是一个字典，每个key就是报错的字段, 对应的values是一个string构成的列表，表明这个数据不符合哪个规则
 如果希望校验的时候直接报错，可以使用`is_valid(raise_exception=True)`
 * 源码
-```python3
+```python
 def is_valid(self, raise_exception=False):
     assert not hasattr(self, 'restore_object'), (
         'Serializer `%s.%s` has old-style version 2 `.restore_object()` '
@@ -144,7 +144,7 @@ def is_valid(self, raise_exception=False):
 ```
 
 * 记录客户端的报错
-```
+```python
 from rest_framework.exceptions import ValidationError
 serializer = self.get_serializer(request.data)
 is_valid = serializer.is_valid()
@@ -159,7 +159,7 @@ if not is_valid:
 ### [Object-level validation](https://www.django-rest-framework.org/api-guide/serializers/#object-level-validation)
 
 在所有的默认validate和自定义的`validate_field`都成功后才调用,用来校验整体的数据一致性.  
-```
+```python
 def validate(self, data):
     if data['start'] > data['finish']:
         raise serializers.ValidationError("finish must occur after start")
@@ -168,7 +168,7 @@ def validate(self, data):
 
 ### validators
 * 源码剖析
-```
+```python
 self.run_validation(self, data=empty) =>
   self.run_validators(value) =>
     Field.run_validators:
@@ -179,7 +179,7 @@ self.run_validation(self, data=empty) =>
 ## 属性和方法
 
 ### context
-    ```
+    ```python
     {'view': <views.DetailView object>,
      'format': None,
      'request': <rest_framework.request.Request object>}
@@ -187,7 +187,7 @@ self.run_validation(self, data=empty) =>
 
 ### data  
 访问了这个属性以后，就无法再调用save函数了，所以如果要之前看data，必须使用`validated_data`
-```
+```python
 @property
 def data(self)
     if hasattr(self, 'initial_data') and not hasattr(self, '_validated_data'):
@@ -212,7 +212,7 @@ def data(self)
 
 ### errors
 返回serializer的errors
-```
+```python
 @property
 def errors(self):
     if not hasattr(self, '_errors'):
@@ -222,12 +222,12 @@ def errors(self):
 ```
 
 ### fields
-```
+```text
 返回一个 BindingDict {'text': Field }
 ```
 
 ### run_validation
-```
+```python
 def run_validation(self, data=empty)
     """
     We override the default `run_validation`, because the validation
@@ -250,7 +250,7 @@ def run_validation(self, data=empty)
 ```
 
 ### to_internal_value
-```
+```python
 def to_internal_value(self, data):
     """
     Dict of native values <- Dict of primitive datatypes.
@@ -292,7 +292,7 @@ def to_internal_value(self, data):
 ### `validate_<field_name>`:
 校验某个字段,这个字段是已经通过序列化转化的数据，所以是校验后才会调用
 * 如果是update的，此时可以通过self.instance拿到旧的数据方便对比
-```
+```python
 def validate_even(self, value):
     if value % 2 != 0:
         raise serializers.ValidationError("不是偶数")
@@ -304,7 +304,7 @@ def validate_even(self, value):
 
 ### `to_representation`(self, instance/validated_data)  
 * 使用情景
-    ```
+    ```python
     # 如果要根据不同的instance返回不同的字段怎么办。比如高私密文件就不能看detail
     def to_representation(self, instance):
         if self.context['request'].user.level >= instance.level:
@@ -325,7 +325,7 @@ def validate_even(self, value):
     return ret
 
 ### save
-```
+```python
 def save(self, **kwargs):
     validated_data = dict(
         list(self.validated_data.items()) + 
@@ -346,7 +346,7 @@ def create(self, validated_data):  # 如果你自定了create方法，一般来�
 
 
 ### update
-```
+```python
 def update(self, instance, validated_data):
     raise_errors_on_nested_writes('update', self, validated_data)
     info = model_meta.get_field_info(instance)
@@ -366,7 +366,7 @@ def update(self, instance, validated_data):
     return instance
 ```
 ## meta
-```
+```text
     read_only_fields = ["username", "is_staff"]  # 哪些属性不能修改，不过如果指定了field，必须在field里面加read_only
     write_only_fields = ???  # 这个属性不存在，可惜了
     fields = "__all__"  # 不会把method的属性放进去，如果放进去了，那也只是read_only的
@@ -403,12 +403,12 @@ class Field:
 
     3. [ ] `source="*"` means entire object should be passed through to the field
     4. [ ] 如果不设置 `read_only=True` 在, save的时候要处理好这个数据
-    ```
+    ```text
     name = CharField(source="user.name")
     source = 'user.name'  如果写入的话，数据是这样 {'user': {'name': 'new name'}}, 而不是直接的{'user': 'new name'}
     ```
     * 源码剖析
-    ```
+    ```python
     在Serializer.to_internal_value的时候
     for field in fields:
         set_value(ret, field.source_attrs, validated_value)
@@ -434,7 +434,7 @@ class Field:
         * `max_length`, `min_length`, `allow_blank`, `trim_whitespace`, `allow_null`
 ### EmailField
 ### [RegexField](http://www.django-rest-framework.org/api-guide/fields/#regexfield)
-```
+```python
 regex=r'^tmp-\d+\'
 ```
 * SlugField
@@ -461,7 +461,7 @@ regex=r'^tmp-\d+\'
 ### [IntegerField](http://www.django-rest-framework.org/api-guide/fields/#integerfield)
 实际上django的默认id用的是`Integer(label='ID', read_only=True)`, 因为有了`read_only`的存在,所以会不修改  
 `min_value`和`max_value`可以用来代表数值大小的约束
-```
+```python
     serializer.IntegerField(max_value=None, min_value=None)
 ```
 
@@ -480,7 +480,7 @@ regex=r'^tmp-\d+\'
 * `input_formats`
 默认['iso-8601']. 如果包含'%Y-%m-%d', 那么输入日期进去也可以，会变成当天的0点(local的)
 * 源码剖析
-```
+```python
 def to_inernal_value(self, value):
     input_formats = getattr(self, 'input_formats', api_settings.DATETIME_INPUT_FORMATS)
 
@@ -548,7 +548,7 @@ def django.utils.dateparse.parse_datetime(value):
 * MultipleChoiceField
 * SerializerMethodField
     * 使用methodfield来做一些函数的操作，比如班级的序列化类，只看里面有哪些班干部(默认是返回所有学生). 如果不return, 会变成None
-    ```
+    ```python
     good_student = serializers.SerializerMethodField(read_only=True)
 
     def get_good_student(self, obj):
@@ -556,12 +556,12 @@ def django.utils.dateparse.parse_datetime(value):
     ```
 * SlugRelatedField
     * 案例
-    ```
+    ```python
     # 输入的是name，但是会根据username去搜索，返回一个user对象出来
     name = serializers.SlugRelatedField(queryset=User.objects.all(), slug_field="username")
     ```
     * 源码剖析
-    ```
+    ```python
     def __init__(self, slug_field=None, **kwargs):
         assert slug_field is not None, 'The `slug_field` argument is required.'
         self.queryset = kwargs["queryset"]
@@ -581,7 +581,7 @@ def django.utils.dateparse.parse_datetime(value):
     ```
 
 * [ListField](https://www.django-rest-framework.org/api-guide/fields/#listfield)  
-```
+```python
 advantages = serializers.ListField(child=serializers.CharField())
 or
 class StringListField(serializers.ListField): # 写成declarative格式,来方便复用这个listfield
@@ -593,7 +593,7 @@ class StringListField(serializers.ListField): # 写成declarative格式,来方�
     * `max_length`
 * DictField
 * JSONField
-    ```
+    ```python
     # 别用，因为mysql，sqlite不支持json，所以储存的时候会直接把json数据str保存进去。用我自己创建的 MyJSONField
     class MziiyJSONField(serializers.Field):
         default_error_messages = {
@@ -614,7 +614,7 @@ class StringListField(serializers.ListField): # 写成declarative格式,来方�
 * ImageField
 * ReadOnlyField
 * HiddenField
-```
+```text
 只是用来显示，不需要用户传递的数据。包含default的
 ```
 * ModelField
@@ -649,7 +649,7 @@ class BSerializer:
 ```
 
 ## 进阶
-```
+```python
     TestPermissionSerializer(serializers.ModelSerializer):
         class Meta:
             model = models.TestPermission
@@ -669,7 +669,7 @@ class BSerializer:
 ## ModelSerializer(rest_framework.serializers.ModelSerializer)
 
 ### 源码剖析
-```
+```text
 modelserializer调用get_field_kwargs
 get_field_kwargs调用get_unique_validators
 get_unique_validators看 1 UniqueConstraint 2 unique=True
@@ -681,7 +681,7 @@ CREATE UNIQUE INDEX "unique_lower_name" ON "test" (LOWER("name"))
 ```
 * 方法
     * [ ] `build_standard_field(self, field_name, model_field)` 这个方法知道作用,但是还没细看函数的作用方式.之后认真看看
-    ```
+    ```python
     self.build_standard_field(self, "id", django.db.models.fields.AutoField):
         return {
             rest_framework.fields.IntegerField,

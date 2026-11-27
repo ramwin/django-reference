@@ -6,7 +6,7 @@
 ## 源码剖析
 注册一个`post_save`后,就会在receivers里面添加对应的key和函数. 如果下次sender来了,就根据`_make_id`来判断是否要执行. 这会导致dispatch无法处理proxy的model. [想解决?12年前就提出来了,没采纳](https://code.djangoproject.com/attachment/ticket/9318/0001-Propagate-message-to-parent-s-handler-sender-is-chil.patch)
 
-```python3
+```python
 def _make_id(target):
     if hasattr(target, "__func__"):
         return (id(target.__self__), id(target.__function__))
@@ -29,14 +29,14 @@ class Signal:
 ## Listening to signals
 * preventing duplicate signals
 每次绑定的时候，同样的函数只会绑定一次。多个函数会按照绑定的顺序依次执行。 如果你希望一个函数绑定2次，需要添加`dispatch_uid`参数
-```
+```python
 from django.core.signals import request_finished  
 request_finished.connect(my_callback, dispatch_uid="my_unique_identifier")
 ```
 
 ## [定义signal](https://docs.djangoproject.com/en/5.0/topics/signals/#defining-and-sending-signals)
 ### Defining signals
-```
+```python
 import django.dispatch
 
 pizza_done = django.dispatch.Signal()
@@ -44,13 +44,13 @@ pizza_done.connect(function, sender)
 ```
 
 ### Sending signals
-```
+```python
 pizza_done.send(sender=self.__class__, toppings=toppings, size=size)
 ```
 
 ## ModelSignals
 ### 示例
-```
+```python
 def my_callback(sender, **kwargs):
     log.info("Request finished!")
 
@@ -69,11 +69,11 @@ pre_init.connect(my_signal, sender=TestSignal)
 ### `post_init`
 
 ### `pre_save`
-[官方文档](http://ramwin.com:8888/ref/signals.html#pre-save)
+[官方文档](https://docs.djangoproject.com/en/stable/ref/signals/#pre-save)
 
 ### post_save
 再用django-rest-framework的ModelSerializer的时候, 因为ModelSerializer的create, 是先创建model,然后设置manytomany的, 所以会导致如果通过post_save来创建, 会导致拿不到关联的manytomany的情况
-```
+```python
 def create(self, validated_data):
     for field in info.relations.items():
         many_to_many[field_name] = validated_data.pop(field_name)
@@ -108,7 +108,7 @@ M2Mchanged有点复杂，因为他分为正向和反向的情况，可能是user
 直接set也会给每个触发pre_add,post_add,pre_remove,post_remove。但是不变的不会触发  
 无法拿到被添加的child，因为只有pk_set  
 * 示例
-```
+```python
 from django.db.models.signals import m2m_changed
 m2m_changed.connect(function, sender=ManyModel.texts.through)
 ```

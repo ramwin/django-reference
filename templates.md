@@ -10,14 +10,14 @@
     使用变量（可以是字符串或者template object）来引用
 
 * [include](https://docs.djangoproject.com/en/2.0/ref/templates/builtins/#include)
-```
+```django
 {% include "foo/bar.html" %}
 {% include template_name %}
 {% include "name_snippet.html" with person="Jane" greeting="Hello" %}
 {% include "name_snippet.html" with greeting="Hi" only %}
 ```
 ### [if](https://docs.djangoproject.com/en/2.0/ref/templates/builtins/#if)
-```
+```django
 {% if condition %}
     block1
 {% elif condition %}
@@ -30,7 +30,7 @@
 ### [ifequal](https://docs.djangoproject.com/en/2.0/ref/templates/builtins/#ifequal-and-ifnotequal) *deprecated*
 
 ### [for](https://docs.djangoproject.com/en/2.2/ref/templates/builtins/#for)
-```
+```django
 <ul>
 {% for athlete in athlete_list %}
     <li>{{ athlete.name }}</li>
@@ -68,29 +68,29 @@
 * [ ] safeseq
 * slice
 切断一个列表
-```
+```django
 {{ some_list|slice:":2" }}
 ```
 * [ ] slugify
-```
+```django
 {{ value|slugify }}
 Joel is a slug >>> joel-is-a-slug
 ```
 * [ ] stringformat
 * `with`:
-```
+```django
 {% with shor_name=longname.longsubname.longrealname %}
 {% endwith %}
 ```
 
 ## url 写法
-```
+```django
 {% url 'some-url-name' [v1 v2 arg1=v1 arg2=v2] %}  # 这些参数必须直接放入
 {% url 'some-url-name' [v1 v2 arg1=v1 arg2=v2] %}?id=3  # 额外的参数放后面
 ```
 
 ## 自定义标签
-```
+```django
 {% templatetag openvariable %} message {% templatetag closevariable %}  # 临时输出个花括号标签
 {% verbatim %}
     {{if dying}}Still alive.{{/if}}  # 这样中间的代码就不会进行渲染了。
@@ -101,7 +101,7 @@ Joel is a slug >>> joel-is-a-slug
 [官网][custom]
 
 ### 自定义Filter
-```shell
+```bash
 APP=school
 mkdir -p ${APP}/templatestags/
 touch ${APP}/templatetags/__init__.py
@@ -110,18 +110,27 @@ vim
 ```
 
 ### Write custom template tags
-```
+```text
 app/
     models.py
     templatetags/
         poll_extra.py
+```
+
+`templatetags/poll_extra.py` 里注册:
+
+```python
 from django import template
 register = template.Library()
-然后在页面里面
+```
+
+然后在页面里面:
+
+```django
 {% load poll_extra %}
 ```
 #### Simple tags
-```
+```python
 import datetime
 from django import template
 @register.simple_tag
@@ -129,15 +138,15 @@ def current_time(format_string):
     return datetime.datetime.now().strftime(format_string)
 ```
 
-## [Template API](http://ramwin.com:8888/ref/templates/api.html)
+## [Template API](https://docs.djangoproject.com/en/stable/ref/templates/api/)
 ### Loading a Template
-```
+```python
 from django.template import Template
 template = Template("My name is {{ my_name }}")
 ```
 
 ### Rendering a context
-```
+```python
 from django.template import Context
 context = Context({"my_name": "ramwni"})
 template.render(context)

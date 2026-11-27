@@ -6,16 +6,16 @@
 * Authenticating Users  
 `authenticate(request=None, **credentials)`: 使用一系列的backends去认证.如果认证得到了哪个用户,就返回用户.否则返回None
 * create users
-```
+```python
 from django.contrib.auth.models import User
 user = User.objects.create_user('john', 'ramwin@163.com', 'password')
 ```
 * create superusers
-```
+```bash
 python manage.py createsuperuser --username=<username> --email=<email>
 ```
 * Changing passwords:
-```
+```python
 u = User.objects.get( username = 'john')
 u.set_password( 'new password' )
 u.save()
@@ -27,7 +27,7 @@ u.save()
 ##### 组 Groups
 
 ##### [创建权限](https://docs.djangoproject.com/en/3.1/topics/auth/default/#programmatically-creating-permissions)
-```
+```python
 from myapp.models import BlogPost
 from django.contrib.auth.models import Permission
 from django.contrib.contenttypes.models import ContentType
@@ -43,7 +43,7 @@ permission = Permission.objects.create(
 #### Authentication in Web requests 网页里面的认证
 ##### How to log a user in 如何让一个用户登录
 * `django.contrib.auth.login(request, user, backend=None)`
-```
+```python
 from django.contrih.auth import login, authenticate
 def my_view(request):
     user = authenticate(request, username=username, password=password)
@@ -53,7 +53,7 @@ def my_view(request):
 
 ##### Limiting access to logged-in users
 * the raw way
-```
+```python
 def my_view(request):
     if not request.user.is_authenticated:
         return redirect("%s?next=%s" % (settings.LOGIN_URL, request.path))
@@ -62,7 +62,7 @@ def my_view(request):
 * The `login_required` decorator
 * The LoginRequired mixin
 注意这个只校验是否认证，不校验`is_active`
-```
+```python
 from django.contrib.auth.mixins import LoginRequiredMixin
 class MyView(LoginRequiredMixin, View):
     login_url = '/login/'
@@ -95,7 +95,7 @@ class MyView(LoginRequiredMixin, View):
 使用一个app里面的User来替换django的User
 ##### 引用User
 使用`settings.AUTH_USER_MODEL`会直接返回字符串
-```
+```python
 from djang.conf import settings
 from django.db import models
 class Article(models.Model):
@@ -105,7 +105,7 @@ class Article(models.Model):
     )
 ```
 如果在运行时，可以使用
-```
+```python
 from django.contrib.auth import get_usre_model
 User = get_user_model()  这样可以获取User的model
 ```
@@ -122,7 +122,7 @@ User = get_user_model()  这样可以获取User的model
 
 
 ### 认证 Users
-```
+```python
     from django.contrib.auth import authenticate
     user = authenticate( username = 'john', password = 'secret')
     authenticate(username='ramwin', password='wangx')
@@ -132,7 +132,7 @@ User = get_user_model()  这样可以获取User的model
 ```
 
 ### 使用再classbaseview
-    ```
+    ```python
     from django.contrib.auth.mixins import LoginRequiredMixin
     class View(LoginRequiredMixin, GenericView):
         login_url = 'home/login'

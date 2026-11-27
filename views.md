@@ -39,15 +39,19 @@ urlpatterns += [
 
 * [Requests and Response](./request_response.md)  
 FILE uploads 文件上传
-```
+```python
 request.FILES['file']
 ```
 
-## [Class-based View](./classbaseView.md)
+## Class-based View
+
+```{toctree}
+./classbaseView.md
+```
 
 ## [Middleware](https://docs.djangoproject.com/en/3.1/topics/http/middleware/)
 * 编写自己的Middleware
-```
+```python
 def simple_middleware(get_response):
     # One-time configuration and initialization.
 

@@ -9,7 +9,7 @@ the test project is in [rest-framework-test][rest-framework-test] repository
 * How can I see the raw SQL queries Django is running? 查看queryset的sql语句
 使用connection.queries
 
-```
+```python
 DEBUG模式
 from django.db import connection
 connection.queires
@@ -23,11 +23,14 @@ reset_queries()  # 清空query
 讨论各种主题和工具 at a fairly high level, 提供一些背景知识和解释
 
 ## Models and databases
-* [aggregation聚合数据](./aggregation聚集.md)
+```{toctree}
+./aggregation聚集.md
+```
 
 # Model & Queryset  
 ```{toctree}
 ./queryset.md
+./models_action数据操作.md
 ./advanced.md
 ./pagination.md
 ```
@@ -47,8 +50,11 @@ unique, blank, null的用法，歧义解释
 ### [Introduction to Migrations][migrations]
 
 ### Data Migrations 数据迁移
-```
+```bash
 python manage.py makemigrations --empty yourappname
+```
+
+```python
 from django.db import migrations
 def combine_names(apps, schema_editor):
     Person = apps.get_model("yourappname", "Person")
@@ -87,7 +93,7 @@ class Migration(migrations.Migration):
 ### [Using forms to validate data](https://docs.djangoproject.com/en/2.1/ref/forms/api/#using-forms-to-validate-data)
 * attribute
     * errors  *具体的报错信息*
-    ```
+    ```python
     f.errors
     {'sender': ['Enter a valid email address.'], 'subject': ['This field is required.']}
     ```
@@ -107,7 +113,7 @@ class Migration(migrations.Migration):
 
 * [Applications](https://docs.djangoproject.com/en/2.2/ref/applications/)
     * Configuring applications
-    ```
+    ```python
     from django.apps import AppConfig
     class MyAppConfig(AppConfig):
         verbose_name = "自己的名字"
@@ -120,7 +126,7 @@ class Migration(migrations.Migration):
     * ValidationError()
     * ObjectDoesNotExist
     因为model.DoesNotExist是继承了这个Exception, 所以可以用一个ObjectDoesNotExist来判断多个错误
-    ```
+    ```python
     from django.core.exceptions import ObjectDoesNotExist
     try:
         e = Entry.objects.get(id=3)
@@ -138,7 +144,7 @@ class Migration(migrations.Migration):
 ./available_commands.md
 ./customcommand.md
 ```
-```
+```python
 from django.core.management import call_command
 ```
 
@@ -160,6 +166,11 @@ from django.core.management import call_command
 ./gunicorn.md
 ```
 
+### apache2
+```{toctree}
+./apache2部署.md
+```
+
 ### 信号的处理机制
 * signal绑定的情况下
     * 如果是runserver的进程, term的时候会直接崩溃
@@ -170,7 +181,7 @@ from django.core.management import call_command
 # [Security](https://docs.djangoproject.com/en/2.0/#security)
 ## [Cross Site Request Forgery protection](https://docs.djangoproject.com/en/2.0/ref/csrf/)
 form表单提交的csrf数据: csrfmiddlewaretoken="wfjdaefefewajfklajsf"
-```
+```python
     from django.views.decorators.csrf import csrf_exempt
     @csrf_exempt
     def view(request):
@@ -184,7 +195,7 @@ form表单提交的csrf数据: csrfmiddlewaretoken="wfjdaefefewajfklajsf"
 ```
 
 # [Python Compatibility 23兼容](https://docs.djangoproject.com/en/1.11/topics/python3/)
-```
+```python
 from django.utils.encoding import python_2_unicode_compatible
 from __future__ import unicode_literals
 ```
@@ -200,13 +211,18 @@ from django.core import serializers
 serializers.serializer("json", Iterable[Model], indent=4)  # json字符串
 ```
 
-## [用户认证 权限](./auth认证模块.md)
+## 用户认证 权限
 Authentication Permission  
+
+```{toctree}
+./auth认证模块.md
+```
+
 * [已经有了AbstractUser的情况下,自定义user](https://www.caktusgroup.com/blog/2019/04/26/how-switch-custom-django-user-model-mid-project/)
 
 ## cache 缓存系统,
 [官网](https://docs.djangoproject.com/en/2.2/topics/cache/)
-```
+```python
 from django.core.cache import cache
 from django.core.cache import caches
 
@@ -217,7 +233,7 @@ cache.get('cache_list', [])  # 没有默认值就返回None
 ```
 
 ## [Pagination](./pagination.md)
-```
+```python
 from django.core.pagiator import Paginator
 objects = Model.objects.all()
 p = Paginator(objects, 2)   # 每页显示2个元素
@@ -235,15 +251,15 @@ objectslist.number  # 当前页码
 ```
 
 # [Other core functionalities 其他功能](https://docs.djangoproject.com/en/2.1/#other-core-functionalities)
-## [Content Types and Generic relations](http://ramwin.com:8888/ref/contrib/contenttypes.html)
+## [Content Types and Generic relations](https://docs.djangoproject.com/en/stable/ref/contrib/contenttypes/)
 * The ContentType Model 
     * app_label: application的名字.如果有层import,就是最后的路径
     * model: model的name
     * name: 人看的name
-* [ContentType的方法](http://ramwin.com:8888/ref/contrib/contenttypes.html#methods-on-contenttype-instances)
+* [ContentType的方法](https://docs.djangoproject.com/en/stable/ref/contrib/contenttypes/#methods-on-contenttype-instances)
     * [ ]
     * model_class(): 返回contenttype对应的model
-    ```
+    ```python
     class ContentType(models.Model):
         def model_class(self):
             try:
@@ -254,7 +270,7 @@ objectslist.number  # 当前页码
 * ContentTypeManager
     * [ ]
     * get_for_model(model)
-    ```
+    ```python
     ContentType.objects.get_for_model(User)
     ```
     * [ ]
@@ -266,11 +282,10 @@ objectslist.number  # 当前页码
 * [ ] [Document](https://docs.djangoproject.com/en/2.0/#how-the-documentation-is-organized)
 * [ ] [First Steps](https://docs.djangoproject.com/en/2.0/#first-steps)
 
-# [utils](./utils.md)
-* 生成随即的字符串
-```
-from django.utils.crypto import get_random_string
-get_random_string(length=6)
+# utils
+
+```{toctree}
+./utils.md
 ```
 
 [django-reference]: https://github.com/ramwin/django-reference

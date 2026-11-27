@@ -1,7 +1,8 @@
-sphinx
-sphinx-autobuild
-sphinx-design
-myst-parser
-sphinx-rtd-theme
-sphinxcontrib-jquery
-sphinxcontrib-mermaid
+# 文档构建依赖。全部锁死版本:构建链路一旦升级,产物可能变(锚点、myst 语法、主题)。
+# 升级流程见 AGENTS.md §4:改版本 -> 重建 -> 确认 0 warning、抽查页面。
+sphinx==9.2.0
+sphinx-autobuild==2025.8.25
+myst-parser==5.2.0
+sphinx-rtd-theme==3.1.0
+sphinxcontrib-jquery==4.1
+sphinxcontrib-mermaid==2.1.1

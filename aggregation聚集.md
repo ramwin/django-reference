@@ -2,7 +2,7 @@
 
 ### aggregation
 * models
-    ```
+    ```python
     from django.db import models
 
     class Author(models.Model):  # 作者
@@ -27,7 +27,7 @@
     ```
 
 #### Cheat Sheet
-    ```
+    ```python
     from django.db.models import Avg
     Book.objects.all().aggregate(Avg('price'))
     above_5 = Count('book', filter=Q(book__rating__gt=5))

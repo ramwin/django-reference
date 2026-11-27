@@ -3,7 +3,7 @@
 ## Admin Site 管理界面
 [官网](https://docs.djangoproject.com/en/3.0/ref/contrib/admin/)
 ### 最简单的
-```
+```python
 from django.contrib import admin
 admin.site.register(models)
 @admin.register(models.Model)
@@ -12,7 +12,7 @@ class MyModelAdmin(admin.ModelAdmin):
 ```
 
 ### [全局参数](https://docs.djangoproject.com/en/2.0/ref/contrib/admin/#adminsite-attributes)
-```
+```python
 admin.site.site_header = 'Django administration'
 ```
 * `site_header`: 修改全局的标题，默认 `Django administration`
@@ -27,14 +27,14 @@ admin.site.site_header = 'Django administration'
 * `readonly_fields`: 在详情页面，哪些字段只能读，不能写。一般用于auto_now_add 和 auto_now 的时间，以及id
 * ### [get_readonly_fields](https://docs.djangoproject.com/en/2.0/ref/contrib/admin/#django.contrib.admin.ModelAdmin.get_readonly_fields)
 看到[stackoverflow](https://stackoverflow.com/questions/7860612/django-admin-make-field-editable-in-add-but-not-edit)上的问题，如何自定义一个字段，创建的时候有，编辑的时候没有
-```
+```python
 def get_readonly_fields(self, request, obj=None):
     if obj is None:
         return []
     else: return self.readonly_fields
 ```
 * [fieldsets](https://docs.djangoproject.com/en/2.0/ref/contrib/admin/#django.contrib.admin.ModelAdmin.fieldsets)
-```
+```python
 class FlatPageAdmin(admin.ModelAdmin):
     fieldsets = (
         (None, {
@@ -52,7 +52,7 @@ class FlatPageAdmin(admin.ModelAdmin):
 * [autocomplete_fields][autocomplete_fields]
 实现在添加Choice的时候，可以搜索question的`question_text`字段  
 为了防止数据的泄露。用户创建时，必须要有外键model的view和change权限  
-```
+```python
 class QuestionAdmin(admin.ModelAdmin):
     ordering = ['date_created']
     search_fields = ['question_text']  # 必须能search才能autocomplete
@@ -64,7 +64,7 @@ class ChoiceAdmin(admin.ModelAdmin):
 
 
 ### [InlineModelAdmin](https://docs.djangoproject.com/en/3.0/ref/contrib/admin/#inlinemodeladmin-objects)
-```
+```python
 from django.contrib import admin
 class BookInline(admin.TabularInline):
     model = Book
@@ -108,7 +108,7 @@ class AuthorAdmin(admin.ModelAdmin):
 
 
 ## Admin actions
-```
+```python
 from django.contrib import admin
 from myapp.models import Article
 

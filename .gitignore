@@ -1,0 +1,12 @@
+# 构建产物
+_build/
+
+# 本地 mermaid/elk/d3 资源（cd _static && npm install 生成）
+node_modules/
+package-lock.json
+
+# 预览/守护进程日志
+log/
+*.log
+
+.DS_Store

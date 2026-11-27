@@ -3,13 +3,13 @@
 
 # 基础
 ## 安装
-```
+```bash
     pip3 install uwsgi
 ```
 
 ## 启动服务
 
-```
+```bash
 # 直接用http启动
 sudo uwsgi --chdir=/home/wangx/proj \
     --module=proj.wsgi:application \
@@ -37,7 +37,7 @@ sudo uwsgi --chdir=/home/wangx/proj \
 
 ## 服务器管理
 * 重启服务器
-```
+```bash
 # using kill to send the signal
 kill -HUP `cat /tmp/project-master.pid`
 # or the convenience option --reload
@@ -45,7 +45,7 @@ uwsgi --reload /tmp/project-master.pid
 ```
 
 * 停止服务器
-```
+```bash
 kill -INT `cat /tmp/project-master.pid`
 # or for convenience...
 uwsgi --stop /tmp/project-master.pid

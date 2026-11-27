@@ -3,7 +3,7 @@
 
 ## 基础
 * 配置日志
-```
+```python
 LOG_DIR = BASE_DIR / 'log'
 LOG_DIR.mkdir(exist_ok=True)
 DEFAULT_HANDLERS = [
@@ -87,7 +87,7 @@ LOGGING = {
 }
 ```
 * 调用日志
-```
+```python
 log = logging.getLogger(__name__)  # 这样不同的app就会用logging里面不同的配置，而不需要把logger重新定义了
 ```
 

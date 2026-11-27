@@ -22,13 +22,13 @@ extensions = [
         "sphinxcontrib.mermaid",
         ]
 
-templates_path = ['_templates']
 exclude_patterns = [
         '_build',
         '.DS_Store',
         '.git',
         'Thumbs.db',
         'AGENTS.md',
+        'deploy/*',
         ]
 
 language = 'zh_CN'

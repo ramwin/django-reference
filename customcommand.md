@@ -4,7 +4,7 @@
 
 ## 案例
 mkdir -p app/management/commands/
-```
+```python
 from django.core.management.base import BaseCommand, CommandError
 from polls.models import Question as Poll
 
@@ -41,7 +41,7 @@ class Command(BaseCommand):
 call_command会把命令保存在一个字典里，然后用importlib去调用。所以
 1. 不会导致重新遍历文件
 2. 不会导致重新import
-```
+```python
 from django.core.management import call_command
 call_command(命令名字)
 ```
@@ -51,7 +51,7 @@ call_command(命令名字)
 自定义指令里使用:  
 `self.stdout.write(self.style.SUCCESS('operate success'))`  
 view里面使用:  
-```
+```python
 from django.core.management.base import OutputWrapper
 from django.core.management.color import color_style
 out = OutputWrapper(sys.stdout)
@@ -64,7 +64,7 @@ out.write(style.SUCCESS(serializer.data))
 ## 源码分析
 * [ ] 继续查看Loader的原理  
 
-```
+```bash
 python3 manage.py sqlmigrate testapp 0002
 
 # core/management/__init__.py

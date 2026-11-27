@@ -13,7 +13,7 @@
     * `accepted_renderer` *可以用来渲染的类* 
         * `.format` >>> *html, api, json*
         * `.charset` *utf-8*
-        ```
+        ```python
         if request.accepted_renderer.format == 'html':
             return HttpResponseRedirect(reverser('houtai:group'))
         ```
@@ -21,7 +21,7 @@
     返回的就是django的QueryDict
 
 ## response
-```
+```python
 from rest_framework.response import Response
 ```
 * 定义
