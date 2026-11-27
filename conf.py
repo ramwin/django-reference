@@ -26,6 +26,7 @@ exclude_patterns = [
         '.DS_Store',
         '.git',
         'Thumbs.db',
+        'AGENTS.md',
         ]
 
 language = 'zh_CN'
