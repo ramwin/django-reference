@@ -26,7 +26,7 @@ Django 的**速查笔记仓**，不是可运行的 Django 项目：
   cd django/django-reference && git checkout master   # 别停在 detached HEAD
   ```
 
-- 最新提交 `423787d`（2026-10-22，`docs: 新增websocket和轮询对比`）。
+- 最近提交：`526ada7`（2026-11-27，新增本文件）、`423787d`（2026-10-22，`docs: 新增websocket和轮询对比`）。
 - 仓里**没有 `.gitignore`**，但全局 `core.excludesFile`（`linux-reference/git/gitignore_global`）
   已忽略 `_build/` 和 `node_modules/`，可用 `git check-ignore -v _build node_modules` 自证。
 
@@ -39,7 +39,7 @@ Django 的**速查笔记仓**，不是可运行的 Django 项目：
 | `conf.py` | Sphinx 配置：`myst_parser`、`sphinxcontrib.mermaid`、`sphinx.ext.todo`、`sphinx.ext.autodoc` |
 | `Makefile` | `make html` → `_build/html` |
 | `run_server.sh` | `sphinx-autobuild` 常驻预览，端口 **18001**（会先删 `_build`） |
-| `requirements.txt` | 6 个依赖，**少一个**，见 §4 坑 1 |
+| `requirements.txt` | 7 个依赖（含 `sphinxcontrib-mermaid`，别删） |
 | `_static/` | `custom.css`（正文宽度 90%）+ `package.json`（mermaid / elk / d3，见 §7） |
 | `img/` | 正文图片（目前只有 `command_style.png`） |
 | `*.md` / `rest-framework/*.md` | 正文，拓扑见 §5 |
@@ -53,23 +53,16 @@ Django 的**速查笔记仓**，不是可运行的 Django 项目：
 
 ```bash
 python3 -m venv /tmp/dr-venv
-/tmp/dr-venv/bin/pip install -r requirements.txt sphinxcontrib-mermaid   # 第二个必须手动补
-/tmp/dr-venv/bin/sphinx-build -b html . /tmp/dr-html                    # 输出到仓外，保持工作区干净
+/tmp/dr-venv/bin/pip install -r requirements.txt                     # 依赖已补全,直接装
+/tmp/dr-venv/bin/sphinx-build -b html . /tmp/dr-html                  # 输出到仓外,保持工作区干净
 ```
 
-**坑 1（必踩）：`requirements.txt` 漏了 `sphinxcontrib-mermaid`。**
-`conf.py` 的 `extensions` 里有它，requirements 里没有。只装 requirements 时构建直接死：
+要用本地 mermaid 资源（离线看图）再加一步 `cd _static && npm install`，见 §7。
 
-```
-Extension error!
-ExtensionError: Could not import extension sphinxcontrib.mermaid
-                (exception: No module named 'sphinxcontrib.mermaid')
-```
-
-（实测：卸掉 → 上面这条；装上 → 通过。）
-
-**坑 2：依赖全部不锁版本。** 2026-11 解析到 Sphinx 9.2.0 / myst-parser 5.2.0 /
+**坑 1：依赖全部不锁版本。** 2026-11 解析到 Sphinx 9.2.0 / myst-parser 5.2.0 /
 sphinx_rtd_theme 3.1.0 / sphinxcontrib-mermaid 2.1.1，构建能过；升级抖动是潜在风险。
+（历史上 `requirements.txt` 漏过 `sphinxcontrib-mermaid`，构建会直接
+`ExtensionError: Could not import extension sphinxcontrib.mermaid`；2026-11-27 已补上，别再删。）
 
 **构建基线：`build succeeded, 5 warnings.`** 这 5 条是**既有噪声**（孤儿文档，见 §5），
 不是改动引入的：
@@ -129,27 +122,46 @@ rest-framework/README.md 的 toctree:
 - 文档级产出（新写一篇完整文章）按全局习惯在文末带「版本记录」小节；
   `websocket和轮询对比.md` 是唯一照此格式写的，旧文不强求回填。
 
-## 7. mermaid 本地化：配置目前是坏的（别照抄）
+## 7. mermaid：本地资源优先，缺则回退 CDN
 
-`conf.py` 末尾想让 mermaid 走本地资源，但这份配置在当前 `sphinxcontrib-mermaid`（2.x）下**跑不通**。
-所幸**没有任何文档在用 mermaid**（`grep '{mermaid}'` 为空），它现在只是空转、不阻塞构建。
-要真用起来，按下面修：
+2026-11-27 之前这份配置是**坏的**：`mermaid_use_local` 指向 `dist/mermaid.min.js`（UMD），
+而 `sphinxcontrib-mermaid` 2.x 用 ES module 的 `import` 加载，页面加载必失败；`init` 键名也还是
+旧扩展 `sphinxmermaid` 的。现已改成下面这套，**两条路径都实测过**：
 
-1. **`npm install` 必须在 `_static/` 里执行。** 扩展把 `mermaid_use_local` 当成 `html_static_path`
-   的相对路径，产物里生成的是 `import mermaid from "./_static/node_modules/mermaid/dist/mermaid.min.js"`。
-   `package.json` 放在 `_static/` 正是为此。
-2. **`mermaid.min.js` 要换成 `mermaid.esm.min.mjs`。** 扩展用 ES module 的 `import` 加载，
-   而 `dist/mermaid.min.js` 是 UMD。实测
-   `node --input-type=module -e 'import("./node_modules/mermaid/dist/mermaid.min.js")'`
-   报 `Cannot read properties of undefined (reading 'mermaid')`；换成 `mermaid.esm.min.mjs` 正常。
-   `mermaid_elk_use_local` 本来就是 `.esm.min.mjs`，不用改。
-3. **`node_modules` 会被整树拷进产物**：`_static/node_modules` 实测 173MB，`_build/html` 因此 186MB。
-   本地开发无所谓（`_build` 已忽略），别把它拷进要对外发布的静态根目录。
-4. **`d3_use_local` 不做 `_static/` 重写**，原样进 `add_js_file`：根目录页面能命中，
-   `rest-framework/` 这种子目录页面会 404。要写就写 `/_static/node_modules/d3/dist/d3.min.js`。
-5. **`sphinxmermaid_mermaid_init` 是旧扩展（`sphinxmermaid`）的配置名**，现在是
-   `mermaid_init_config`，所以 `fontSize: 40px` 那段目前不生效；`mermaid_version = "11.2.0"`
-   只在不用本地资源时才起作用。
+| 构建时 `_static/node_modules` | 产物里的 mermaid | 产物大小 |
+|---|---|---|
+| 存在（`cd _static && npm install`） | `./_static/node_modules/mermaid/dist/mermaid.esm.min.mjs` + 本地 elk、`/_static/node_modules/d3/dist/d3.min.js` | 186MB（`node_modules` 整树被拷进去，实测 173MB） |
+| 不存在（默认） | `https://cdn.jsdelivr.net/npm/mermaid@11.2.0/dist/mermaid.esm.min.mjs` + CDN elk、CDN d3 | 几百 KB |
+
+判断逻辑就在 `conf.py`：检测到本地文件才写 `*_use_local`，否则留空走 CDN。
+**所以不要硬编码本地路径**，也不要改回 `mermaid.min.js`（UMD 在 ESM `import` 下会报
+`Cannot read properties of undefined (reading 'mermaid')`，node 实测）。
+
+已启用的特性：`mermaid_include_elk = True`（支持 `%%{init: {"layout": "elk"}}%%`）、
+`mermaid_d3_zoom = True`（图可拖拽缩放）、`mermaid_light_theme = "base"` + `mermaid_init_config`
+里 `themeVariables.fontSize = 40px`（沿用原作者「base 主题 + 大字号」的意图）。
+
+> 坑：`mermaid_init_config` 里写 `theme` 是**无效**的——扩展渲染时会用
+> `mermaid_light_theme` / `mermaid_dark_theme` 把它盖掉（实测产物里是
+> `theme: darkTheme ? "dark" : "base"`）。要改主题就改这两个配置。
+
+写法（MyST 的 `colon_fence` 可用，但惯例是 backtick）：
+
+````text
+```{mermaid}
+graph LR
+  A --> B
+```
+````
+
+两个容易踩的点：
+
+- `mermaid_use_local` / `mermaid_elk_use_local` 是相对 `html_static_path`（即 `_static/`）的路径，
+  所以 `npm install` 必须在 `_static/` 里执行（`package.json` 也在那儿）；
+- `d3_use_local` 例外，它原样进 `add_js_file`，必须是 `/_static/...` 绝对路径，否则
+  `rest-framework/` 这类子目录页会 404。
+
+目前仍然**没有任何文档用 mermaid**，以上只是把配置修到能用；要不要给现有文档补图另说。
 
 ## 8. 部署相关（全是历史遗留，别当现状）
 
@@ -158,20 +170,26 @@ rest-framework/README.md 的 toctree:
 | `nginx.conf` | `server_name django-reference.ramwin.com`；`root /var/www/github/django-reference/_build/html` | 对外 `https://django-reference.ramwin.com/` 返回 401（要认证）；具体哪台机器托管本机未核实 |
 | `发布.sh` | `make html && rm -r /var/www/github/python-reference/ && mv _build/html /var/www/github/python-reference/` | **目录名是别的仓（`python-reference`）的残留**，照抄会删错/发错地方；它还会把 `_build/html` mv 走 |
 | `supervisor.ini` / `supervisor_mac.ini` | `sphinx-autobuild --port 18001`，硬编码 `/home/wangx`（Linux）/ `/Users/wangx`（Mac） | 当年常驻 autobuild 的样例；本机没确认在跑，需要就用 `run_server.sh` |
-| `.readthedocs.yaml` | ubuntu-22.04 + `pip install -r requirements.txt` | 只装 requirements → **缺 `sphinxcontrib-mermaid`，RTD 构建会直接 ExtensionError**（同 §4 坑 1）。这个文件目前是坏的 |
+| `.readthedocs.yaml` | ubuntu-22.04 + `pip install -r requirements.txt` | 2026-11-27 补齐 `sphinxcontrib-mermaid` 后能过了；RTD 上不会跑 `npm install`，所以 mermaid 图会走 CDN（见 §7）。别再把 mermaid 依赖从 requirements 里删掉 |
 
-## 9. 已知问题清单（既有，别当成你弄坏的）
+## 9. 已知问题清单
+
+**已修（2026-11-27）**：`requirements.txt` 补上 `sphinxcontrib-mermaid`（原来缺，构建直接
+`ExtensionError`）；`conf.py` 的 mermaid 本地化配置（UMD→ESM、d3 改绝对路径、`init` 键名改对、
+缺 `node_modules` 时回退 CDN）。细节见 §4、§7。
+
+**还没修的（既有，别当成你弄坏的）**：
 
 | # | 问题 | 位置 |
 |---|---|---|
 | 1 | 5 篇孤儿文档（未进任何 toctree） | 构建那 5 条 warning 就是它们，名单见 §5 |
 | 2 | `[utils](./utils.md)` 死链，`utils.md` 不存在 | `README.md:269` |
 | 3 | 7 处个人域名镜像 `http://ramwin.com:8888/ref/...`，与「公开仓不放个人域名」冲突 | `README.md`、`model.md`、`queryset.md`、`settings.md`、`templates.md`、`signal信号.md` |
-| 4 | `requirements.txt` 缺 `sphinxcontrib-mermaid`，且全部不锁版本 | `requirements.txt` |
+| 4 | 依赖全部不锁版本（Sphinx 9 / myst 5 能过，但会随上游抖动） | `requirements.txt` |
 | 5 | 装了 `sphinx-design` 但全文没用（搜不到 `{grid}` / `{card}`） | `requirements.txt` |
-| 6 | `templates_path = ['_templates']` 指向不存在的目录（Sphinx 不报警，无害） | `conf.py:23` |
+| 6 | `templates_path = ['_templates']` 指向不存在的目录（Sphinx 不报警，无害） | `conf.py` 顶部 |
 | 7 | 438 个代码块没标语言 → 不高亮 | 全文 |
-| 8 | mermaid 本地化配置失效（详见 §7） | `conf.py:58-66` |
+| 8 | `nginx.conf` / `发布.sh` / `supervisor*.ini` 是别的机器、别的仓留下的配置 | 见 §8 |
 
 **这些不要顺手「修」**：除非用户点名，改孤儿文档归属、删死链、重写部署脚本都属于推测性维护，
 先在回复里说明，等确认再动。
@@ -200,7 +218,7 @@ python3 - <<'EOF'
 import re, glob, os
 missing = set()
 for f in glob.glob('**/*.md', recursive=True) + glob.glob('**/*.rst', recursive=True):
-    if f.startswith(('_build/', '_static/node_modules/')): continue
+    if f == 'AGENTS.md' or f.startswith(('_build/', '_static/node_modules/')): continue
     base = os.path.dirname(f)
     for t in re.findall(r'\]\((\./[^)#]+\.md)', open(f, encoding='utf-8').read()):
         if not os.path.exists(os.path.normpath(os.path.join(base, t))):
@@ -212,6 +230,9 @@ EOF
 
 ## 版本记录
 
+- v2（2026-11-27）：随当天代码修复同步——`requirements.txt` 补 `sphinxcontrib-mermaid`、
+  `conf.py` 修 mermaid 本地化（ESM 路径 / d3 绝对路径 / `mermaid_init_config` / 缺 npm 回退 CDN），
+  §3、§4、§7、§8、§9 相应改写。使用模型：DeepSeek Harness `deepseek-flash`。
 - v1（2026-11-27）：首版。使用模型：DeepSeek Harness `deepseek-flash`。
   本次会话（截至写文档时）实测：input 112,192 tokens / output 53,892 tokens /
   cache read 4,329,216 tokens，共 84 轮模型调用（大部分量在 sphinx 与 node 的实测输出上）。

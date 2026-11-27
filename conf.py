@@ -3,6 +3,8 @@
 # For the full list of built-in configuration values, see the documentation:
 # https://www.sphinx-doc.org/en/master/usage/configuration.html
 
+import os
+
 # -- Project information -----------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
 
@@ -56,13 +58,26 @@ html_css_files = [
 todo_include_todos = True
 latex_use_xindy = True
 smartquotes = True
-sphinxmermaid_mermaid_init = {
-  'theme': 'base',
+# mermaid / elk / d3 优先用本地资源:构建前在 _static/ 里 npm install。
+# 没装 node_modules 时自动回退官方 CDN,避免图表页静默 404。
+# 本地路径相对 html_static_path(即 _static/);d3 走 add_js_file 是原样 URL,必须是绝对路径。
+_static_node_modules = os.path.join(os.path.dirname(__file__), "_static", "node_modules")
+if os.path.exists(os.path.join(_static_node_modules, "mermaid", "dist", "mermaid.esm.min.mjs")):
+    mermaid_use_local = "node_modules/mermaid/dist/mermaid.esm.min.mjs"
+if os.path.exists(os.path.join(_static_node_modules, "@mermaid-js", "layout-elk", "dist",
+                               "mermaid-layout-elk.esm.min.mjs")):
+    mermaid_elk_use_local = "node_modules/@mermaid-js/layout-elk/dist/mermaid-layout-elk.esm.min.mjs"
+if os.path.exists(os.path.join(_static_node_modules, "d3", "dist", "d3.min.js")):
+    d3_use_local = "/_static/node_modules/d3/dist/d3.min.js"
+
+# 注意:init_config 里的 theme 会被扩展的 mermaid_light_theme/mermaid_dark_theme 覆盖,
+# 想用 theme=base 就得在这里写 mermaid_light_theme
+mermaid_init_config = {
   'themeVariables': {
     'fontSize': '40px',
   }
 }
+mermaid_light_theme = "base"
 mermaid_version = "11.2.0"
-mermaid_use_local = "node_modules/mermaid/dist/mermaid.min.js"
-mermaid_elk_use_local = "node_modules/@mermaid-js/layout-elk/dist/mermaid-layout-elk.esm.min.mjs"
-d3_use_local = "node_modules/d3/dist/d3.min.js"
+mermaid_include_elk = True
+mermaid_d3_zoom = True
